@@ -1,0 +1,387 @@
+{
+  "info": {
+    "name": "Port Management System API",
+    "description": "Collection complète pour le système de gestion portuaire Django REST API\n\n## Setup\n1. Importer cette collection dans Postman\n2. Créer un environnement avec la variable `base_url` = `http://localhost:8000`\n3. Exécuter d'abord **POST Login** pour obtenir le token JWT\n4. Le token est automatiquement sauvegardé dans la variable `access_token`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000", "type": "string"},
+    {"key": "access_token", "value": "", "type": "string"},
+    {"key": "refresh_token", "value": "", "type": "string"}
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+  },
+  "item": [
+    {
+      "name": "🔐 Authentification",
+      "item": [
+        {
+          "name": "POST Login (Obtenir Token JWT)",
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "pm.collectionVariables.set('access_token', json.access);", "pm.collectionVariables.set('refresh_token', json.refresh);", "pm.test('Login réussi', function() { pm.response.to.have.status(200); });", "pm.test('Token reçu', function() { pm.expect(json.access).to.be.a('string'); });"]}}],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"},
+            "url": {"raw": "{{base_url}}/api/auth/login/", "host": ["{{base_url}}"], "path": ["api", "auth", "login", ""]}
+          }
+        },
+        {
+          "name": "POST Refresh Token",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"},
+            "url": {"raw": "{{base_url}}/api/auth/refresh/", "host": ["{{base_url}}"], "path": ["api", "auth", "refresh", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏗️ Ports",
+      "item": [
+        {
+          "name": "GET Tous les ports",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/", "host": ["{{base_url}}"], "path": ["api", "ports", ""]}}
+        },
+        {
+          "name": "GET Port par ID",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/1/", "host": ["{{base_url}}"], "path": ["api", "ports", "1", ""]}}
+        },
+        {
+          "name": "GET Ports - Filtrer par pays",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/?pays=Sénégal", "host": ["{{base_url}}"], "path": ["api", "ports", ""], "query": [{"key": "pays", "value": "Sénégal"}]}}
+        },
+        {
+          "name": "GET Ports - Recherche",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/?search=dakar", "host": ["{{base_url}}"], "path": ["api", "ports", ""], "query": [{"key": "search", "value": "dakar"}]}}
+        },
+        {
+          "name": "GET Statistiques d'un Port",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/1/statistiques/", "host": ["{{base_url}}"], "path": ["api", "ports", "1", "statistiques", ""]}}
+        },
+        {
+          "name": "GET Quais d'un Port",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/ports/1/quais/", "host": ["{{base_url}}"], "path": ["api", "ports", "1", "quais", ""]}}
+        },
+        {
+          "name": "POST Créer un Port",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nom\": \"Port de Lomé\",\n  \"code_port\": \"LOME\",\n  \"pays\": \"Togo\",\n  \"ville\": \"Lomé\",\n  \"latitude\": 6.1375,\n  \"longitude\": 1.2312,\n  \"capacite_totale\": 150000,\n  \"actif\": true\n}"},
+            "url": {"raw": "{{base_url}}/api/ports/", "host": ["{{base_url}}"], "path": ["api", "ports", ""]}
+          }
+        },
+        {
+          "name": "PUT Modifier un Port",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nom\": \"Port Autonome de Dakar\",\n  \"code_port\": \"DAKAR\",\n  \"pays\": \"Sénégal\",\n  \"ville\": \"Dakar\",\n  \"capacite_totale\": 400000,\n  \"actif\": true\n}"},
+            "url": {"raw": "{{base_url}}/api/ports/1/", "host": ["{{base_url}}"], "path": ["api", "ports", "1", ""]}
+          }
+        },
+        {
+          "name": "PATCH Modifier partiellement un Port",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"capacite_totale\": 450000\n}"},
+            "url": {"raw": "{{base_url}}/api/ports/1/", "host": ["{{base_url}}"], "path": ["api", "ports", "1", ""]}
+          }
+        },
+        {
+          "name": "DELETE Supprimer un Port",
+          "request": {"method": "DELETE", "url": {"raw": "{{base_url}}/api/ports/4/", "host": ["{{base_url}}"], "path": ["api", "ports", "4", ""]}}
+        }
+      ]
+    },
+    {
+      "name": "⚓ Quais",
+      "item": [
+        {
+          "name": "GET Tous les quais",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/quais/", "host": ["{{base_url}}"], "path": ["api", "quais", ""]}}
+        },
+        {
+          "name": "GET Quais disponibles",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/quais/?statut=DISPONIBLE", "host": ["{{base_url}}"], "path": ["api", "quais", ""], "query": [{"key": "statut", "value": "DISPONIBLE"}]}}
+        },
+        {
+          "name": "GET Quais par port",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/quais/?port=1", "host": ["{{base_url}}"], "path": ["api", "quais", ""], "query": [{"key": "port", "value": "1"}]}}
+        },
+        {
+          "name": "POST Créer un Quai",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"port\": 1,\n  \"nom\": \"Quai Vrac Nord\",\n  \"numero\": \"V01\",\n  \"type_quai\": \"VRAC\",\n  \"longueur_m\": \"280.00\",\n  \"profondeur_m\": \"11.50\",\n  \"capacite_evp\": 0,\n  \"statut\": \"DISPONIBLE\",\n  \"equipements\": \"Grue portique, convoyeur à bande\"\n}"},
+            "url": {"raw": "{{base_url}}/api/quais/", "host": ["{{base_url}}"], "path": ["api", "quais", ""]}
+          }
+        },
+        {
+          "name": "PATCH Changer statut Quai",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"statut\": \"MAINTENANCE\"\n}"},
+            "url": {"raw": "{{base_url}}/api/quais/1/", "host": ["{{base_url}}"], "path": ["api", "quais", "1", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚢 Navires",
+      "item": [
+        {
+          "name": "GET Tous les navires",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/navires/", "host": ["{{base_url}}"], "path": ["api", "navires", ""]}}
+        },
+        {
+          "name": "GET Navire par ID (détail)",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/navires/1/", "host": ["{{base_url}}"], "path": ["api", "navires", "1", ""]}}
+        },
+        {
+          "name": "GET Navires en mer",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/navires/?statut=EN_MER", "host": ["{{base_url}}"], "path": ["api", "navires", ""], "query": [{"key": "statut", "value": "EN_MER"}]}}
+        },
+        {
+          "name": "GET Navires par type",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/navires/?type_navire=PORTE_CONTENEUR", "host": ["{{base_url}}"], "path": ["api", "navires", ""], "query": [{"key": "type_navire", "value": "PORTE_CONTENEUR"}]}}
+        },
+        {
+          "name": "GET Historique escales d'un navire",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/navires/1/historique_escales/", "host": ["{{base_url}}"], "path": ["api", "navires", "1", "historique_escales", ""]}}
+        },
+        {
+          "name": "POST Créer un Navire",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"compagnie\": 1,\n  \"nom\": \"MSC Ivory Coast\",\n  \"imo\": \"IMO1122334\",\n  \"mmsi\": \"636090099\",\n  \"type_navire\": \"PORTE_CONTENEUR\",\n  \"pavillon\": \"Panama\",\n  \"annee_construction\": 2021,\n  \"longueur_m\": \"220.00\",\n  \"largeur_m\": \"32.00\",\n  \"tirant_eau_m\": \"11.50\",\n  \"capacite_evp\": 4500,\n  \"jauge_brute\": \"52000.00\",\n  \"statut\": \"EN_MER\"\n}"},
+            "url": {"raw": "{{base_url}}/api/navires/", "host": ["{{base_url}}"], "path": ["api", "navires", ""]}
+          }
+        },
+        {
+          "name": "PATCH Mettre à jour statut navire",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"statut\": \"AU_PORT\"\n}"},
+            "url": {"raw": "{{base_url}}/api/navires/1/", "host": ["{{base_url}}"], "path": ["api", "navires", "1", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Compagnies Maritimes",
+      "item": [
+        {
+          "name": "GET Toutes les compagnies",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/compagnies/", "host": ["{{base_url}}"], "path": ["api", "compagnies", ""]}}
+        },
+        {
+          "name": "POST Créer une Compagnie",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nom\": \"Bolloré Logistics\",\n  \"code\": \"BOLLORE\",\n  \"pays_origine\": \"France\",\n  \"contact_email\": \"maritime@bollore.com\",\n  \"contact_tel\": \"+33 1 46 96 44 33\",\n  \"actif\": true\n}"},
+            "url": {"raw": "{{base_url}}/api/compagnies/", "host": ["{{base_url}}"], "path": ["api", "compagnies", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Conteneurs",
+      "item": [
+        {
+          "name": "GET Tous les conteneurs",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/conteneurs/", "host": ["{{base_url}}"], "path": ["api", "conteneurs", ""]}}
+        },
+        {
+          "name": "GET Conteneurs en transit",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/conteneurs/?statut=EN_TRANSIT", "host": ["{{base_url}}"], "path": ["api", "conteneurs", ""], "query": [{"key": "statut", "value": "EN_TRANSIT"}]}}
+        },
+        {
+          "name": "GET Conteneurs matières dangereuses",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/conteneurs/?matiere_dangereuse=true", "host": ["{{base_url}}"], "path": ["api", "conteneurs", ""], "query": [{"key": "matiere_dangereuse", "value": "true"}]}}
+        },
+        {
+          "name": "GET Conteneurs réfrigérés",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/conteneurs/?type_conteneur=REEFER", "host": ["{{base_url}}"], "path": ["api", "conteneurs", ""], "query": [{"key": "type_conteneur", "value": "REEFER"}]}}
+        },
+        {
+          "name": "GET Historique mouvements d'un conteneur",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/conteneurs/1/historique/", "host": ["{{base_url}}"], "path": ["api", "conteneurs", "1", "historique", ""]}}
+        },
+        {
+          "name": "POST Créer un Conteneur",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"numero\": \"GESU8765432\",\n  \"type_conteneur\": \"DRY\",\n  \"taille\": \"40\",\n  \"poids_max_kg\": \"30480.00\",\n  \"poids_actuel_kg\": \"15200.00\",\n  \"proprietaire\": \"Gold Star Line\",\n  \"statut\": \"AU_PORT\",\n  \"description_cargaison\": \"Noix de cajou - destination Europe\",\n  \"matiere_dangereuse\": false\n}"},
+            "url": {"raw": "{{base_url}}/api/conteneurs/", "host": ["{{base_url}}"], "path": ["api", "conteneurs", ""]}
+          }
+        },
+        {
+          "name": "PATCH Mettre à jour statut conteneur",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"statut\": \"LIVRE\"\n}"},
+            "url": {"raw": "{{base_url}}/api/conteneurs/1/", "host": ["{{base_url}}"], "path": ["api", "conteneurs", "1", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚛 Transporteurs",
+      "item": [
+        {
+          "name": "GET Tous les transporteurs",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/transporteurs/", "host": ["{{base_url}}"], "path": ["api", "transporteurs", ""]}}
+        },
+        {
+          "name": "GET Transporteurs disponibles",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/transporteurs/?statut=DISPONIBLE", "host": ["{{base_url}}"], "path": ["api", "transporteurs", ""], "query": [{"key": "statut", "value": "DISPONIBLE"}]}}
+        },
+        {
+          "name": "POST Créer un Transporteur",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nom\": \"West Africa Freight\",\n  \"immatriculation\": \"SN-9988-TT\",\n  \"type_transport\": \"CAMION\",\n  \"capacite_evp\": 2,\n  \"chauffeur\": \"Mamadou Bah\",\n  \"contact_tel\": \"+221 76 555 44 33\",\n  \"statut\": \"DISPONIBLE\"\n}"},
+            "url": {"raw": "{{base_url}}/api/transporteurs/", "host": ["{{base_url}}"], "path": ["api", "transporteurs", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚡ Escales",
+      "item": [
+        {
+          "name": "GET Toutes les escales",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/", "host": ["{{base_url}}"], "path": ["api", "escales", ""]}}
+        },
+        {
+          "name": "GET Escales en cours",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/?statut=EN_COURS", "host": ["{{base_url}}"], "path": ["api", "escales", ""], "query": [{"key": "statut", "value": "EN_COURS"}]}}
+        },
+        {
+          "name": "GET Escales planifiées",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/?statut=PLANIFIEE", "host": ["{{base_url}}"], "path": ["api", "escales", ""], "query": [{"key": "statut", "value": "PLANIFIEE"}]}}
+        },
+        {
+          "name": "GET Escales par port",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/?port=1", "host": ["{{base_url}}"], "path": ["api", "escales", ""], "query": [{"key": "port", "value": "1"}]}}
+        },
+        {
+          "name": "GET Mouvements d'une escale",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/1/mouvements/", "host": ["{{base_url}}"], "path": ["api", "escales", "1", "mouvements", ""]}}
+        },
+        {
+          "name": "GET Alertes d'une escale",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/escales/1/alertes/", "host": ["{{base_url}}"], "path": ["api", "escales", "1", "alertes", ""]}}
+        },
+        {
+          "name": "POST Créer une Escale",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"navire\": 3,\n  \"port\": 2,\n  \"numero_escale\": \"ESC-ABJ-2024-001\",\n  \"date_arrivee_prevue\": \"2024-12-25T08:00:00Z\",\n  \"date_depart_prevue\": \"2024-12-26T18:00:00Z\",\n  \"statut\": \"PLANIFIEE\",\n  \"motif\": \"Chargement cacao\",\n  \"evp_charge\": 200,\n  \"evp_decharge\": 50,\n  \"observations\": \"Inspection phytosanitaire requise\"\n}"},
+            "url": {"raw": "{{base_url}}/api/escales/", "host": ["{{base_url}}"], "path": ["api", "escales", ""]}
+          }
+        },
+        {
+          "name": "POST Enregistrer Arrivée",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{}"},
+            "url": {"raw": "{{base_url}}/api/escales/1/arrivee/", "host": ["{{base_url}}"], "path": ["api", "escales", "1", "arrivee", ""]}
+          }
+        },
+        {
+          "name": "POST Enregistrer Départ",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{}"},
+            "url": {"raw": "{{base_url}}/api/escales/1/depart/", "host": ["{{base_url}}"], "path": ["api", "escales", "1", "depart", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔄 Mouvements Conteneurs",
+      "item": [
+        {
+          "name": "GET Tous les mouvements",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/mouvements/", "host": ["{{base_url}}"], "path": ["api", "mouvements", ""]}}
+        },
+        {
+          "name": "POST Enregistrer Chargement",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"escale\": 1,\n  \"conteneur\": 1,\n  \"type_mouvement\": \"CHARGEMENT\",\n  \"date_mouvement\": \"2024-12-20T10:30:00Z\",\n  \"transporteur\": 1,\n  \"operateur\": \"Equipe A - Chef Ibrahima\",\n  \"observations\": \"Chargement effectué sans incident\"\n}"},
+            "url": {"raw": "{{base_url}}/api/mouvements/", "host": ["{{base_url}}"], "path": ["api", "mouvements", ""]}
+          }
+        },
+        {
+          "name": "POST Enregistrer Déchargement",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"escale\": 1,\n  \"conteneur\": 2,\n  \"type_mouvement\": \"DECHARGEMENT\",\n  \"date_mouvement\": \"2024-12-20T14:00:00Z\",\n  \"operateur\": \"Equipe B\",\n  \"observations\": \"\"\n}"},
+            "url": {"raw": "{{base_url}}/api/mouvements/", "host": ["{{base_url}}"], "path": ["api", "mouvements", ""]}
+          }
+        },
+        {
+          "name": "GET Mouvements par type",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/mouvements/?type_mouvement=CHARGEMENT", "host": ["{{base_url}}"], "path": ["api", "mouvements", ""], "query": [{"key": "type_mouvement", "value": "CHARGEMENT"}]}}
+        }
+      ]
+    },
+    {
+      "name": "🚨 Alertes",
+      "item": [
+        {
+          "name": "GET Toutes les alertes",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/alertes/", "host": ["{{base_url}}"], "path": ["api", "alertes", ""]}}
+        },
+        {
+          "name": "GET Alertes critiques non résolues",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/alertes/critiques/", "host": ["{{base_url}}"], "path": ["api", "alertes", "critiques", ""]}}
+        },
+        {
+          "name": "GET Alertes non résolues",
+          "request": {"method": "GET", "url": {"raw": "{{base_url}}/api/alertes/?resolue=false", "host": ["{{base_url}}"], "path": ["api", "alertes", ""], "query": [{"key": "resolue", "value": "false"}]}}
+        },
+        {
+          "name": "POST Créer une Alerte",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"escale\": 1,\n  \"port\": 1,\n  \"niveau\": \"CRITIQUE\",\n  \"type_alerte\": \"AVARIE\",\n  \"titre\": \"Avarie conteneur MSCU1234567\",\n  \"description\": \"Dommages constatés sur le conteneur lors du déchargement. Inspection complète nécessaire avant livraison.\",\n  \"resolue\": false\n}"},
+            "url": {"raw": "{{base_url}}/api/alertes/", "host": ["{{base_url}}"], "path": ["api", "alertes", ""]}
+          }
+        },
+        {
+          "name": "POST Résoudre une Alerte",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{}"},
+            "url": {"raw": "{{base_url}}/api/alertes/1/resoudre/", "host": ["{{base_url}}"], "path": ["api", "alertes", "1", "resoudre", ""]}
+          }
+        }
+      ]
+    }
+  ]
+}
